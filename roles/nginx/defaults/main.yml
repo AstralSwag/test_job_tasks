@@ -1,0 +1,18 @@
+---
+nginx_server_name: localhost
+nginx_port: 80
+nginx_static_path: /var/www/images
+nginx_cache_time: 1h
+
+nginx_gzip_enabled: true
+nginx_gzip_types:
+  - image/svg+xml
+  - image/png
+  - image/jpeg
+  - image/gif
+  - text/plain
+  - text/css
+  - application/json
+
+nginx_log_path: /var/log/nginx
+nginx_access_log_format: combined

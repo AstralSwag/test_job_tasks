@@ -1,0 +1,36 @@
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+error_log /var/log/nginx/error.log;
+include /etc/nginx/modules-enabled/*.conf;
+
+events {
+    worker_connections 768;
+}
+
+http {
+    sendfile on;
+    tcp_nopush on;
+    types_hash_max_size 2048;
+    
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    # Logging
+    access_log {{ nginx_log_path }}/access.log {{ nginx_access_log_format }};
+    error_log {{ nginx_log_path }}/error.log;
+
+    # Gzip Settings
+{% if nginx_gzip_enabled %}
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_types {{ nginx_gzip_types | join(' ') }};
+    gzip_disable "msie6";
+{% endif %}
+
+    # Virtual Host Configs
+    include /etc/nginx/conf.d/*.conf;
+    include /etc/nginx/sites-enabled/*;
+}

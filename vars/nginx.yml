@@ -1,0 +1,20 @@
+---
+# Настройки nginx
+nginx_server_name: localhost
+nginx_port: 80
+nginx_static_path: /var/www/images
+nginx_cache_time: 1h
+
+# Настройки gzip
+nginx_gzip_enabled: true
+nginx_gzip_types:
+  - image/svg+xml
+  - image/png
+  - image/jpeg
+  - text/plain
+  - text/css
+  - application/json
+
+# Логирование
+nginx_log_path: /var/log/nginx
+nginx_access_log_format: combined

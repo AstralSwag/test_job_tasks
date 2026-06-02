@@ -1,0 +1,31 @@
+server {
+    listen {{ nginx_port }};
+    server_name {{ nginx_server_name }};
+
+    # Logging
+    access_log {{ nginx_log_path }}/static-access.log {{ nginx_access_log_format }};
+    error_log {{ nginx_log_path }}/static-error.log;
+
+    location /images {
+        alias {{ nginx_static_path }};
+        autoindex on;
+        autoindex_exact_size off;
+        autoindex_localtime on;
+
+        # Cache settings
+        expires {{ nginx_cache_time }};
+        add_header Cache-Control "public, immutable";
+
+        # MIME types
+        types {
+            image/svg+xml svg svgz;
+            image/png png;
+            image/jpeg jpg jpeg;
+            image/gif gif;
+        }
+    }
+
+    location / {
+        return 404 "Not found. Try /images";
+    }
+}

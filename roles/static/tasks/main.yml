@@ -1,0 +1,26 @@
+---
+- name: Ensure static directory exists
+  file:
+    path: "{{ nginx_static_path }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Copy static files to server
+  copy:
+    src: "{{ item }}"
+    dest: "{{ nginx_static_path }}/"
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  with_fileglob:
+    - "{{ playbook_dir }}/static/*"
+
+- name: Set correct permissions for static directory
+  file:
+    path: "{{ nginx_static_path }}"
+    owner: www-data
+    group: www-data
+    mode: '0755'
+    state: directory

@@ -1,0 +1,31 @@
+---
+custom_groups:
+  - name: developers
+    state: present
+  - name: admins
+    state: present
+
+# Пользователи
+users:
+  - name: devuser
+    shell: /bin/zsh
+    state: present
+    password: "{{ 'qweqwe123' | password_hash('sha512') }}"
+    groups:
+      - developers
+      - sudo
+    ssh_key: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDORRb6hu9VjMHtl4NQutTOZsWfsTOG0rUtFhMOsm2R8 astralswag@MacBook-Air-Aleksandr.local
+  
+  - name: admin
+    shell: /bin/bash
+    state: present
+    password: "{{ 'adminpassword' | password_hash('sha512') }}"
+    groups:
+      - admins
+      - sudo
+    ssh_key: |
+      ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQD... admin@example.com
+  
+  - name: olduser
+    state: absent

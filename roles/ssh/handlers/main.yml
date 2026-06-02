@@ -1,0 +1,8 @@
+---
+# Handlers для SSH
+
+- name: restart ssh
+  shell: "sleep 2 && systemctl restart ssh"
+  async: 1
+  poll: 0
+  become: yes

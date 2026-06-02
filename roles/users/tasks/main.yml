@@ -1,0 +1,30 @@
+---
+- name: Ensure custom groups exist
+  group:
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+  loop: "{{ custom_groups }}"
+  when: custom_groups is defined
+
+- name: Manage users
+  user:
+    name: "{{ item.name }}"
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    state: "{{ item.state }}"
+    password: "{{ item.password | default(omit) }}"
+    groups: "{{ item.groups | default([]) | join(',') }}"
+    append: yes
+    create_home: yes
+  loop: "{{ users }}"
+  when: users is defined
+
+- name: Setup SSH keys for present users
+  authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_key }}"
+    state: present
+  loop: "{{ users }}"
+  when:
+    - users is defined
+    - item.state == 'present'
+    - item.ssh_key is defined

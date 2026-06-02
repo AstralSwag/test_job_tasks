@@ -1,0 +1,55 @@
+---
+- name: Install zsh
+  apt:
+    name: zsh
+    state: present
+    update_cache: yes
+
+- name: Get list of users with zsh shell
+  set_fact:
+    zsh_users: "{{ users | selectattr('state', 'equalto', 'present') | selectattr('shell', 'search', 'zsh') | list }}"
+  when: users is defined
+
+- name: Check if oh-my-zsh is already installed
+  stat:
+    path: "/home/{{ item.name }}/.oh-my-zsh"
+  register: ohmyzsh_stat
+  loop: "{{ zsh_users }}"
+  when: zsh_users | length > 0
+
+- name: Check if any user needs oh-my-zsh installation
+  set_fact:
+    needs_ohmyzsh: "{{ ohmyzsh_stat.results | selectattr('stat.exists', 'equalto', false) | list | length > 0 }}"
+  when: zsh_users | length > 0
+
+- name: Download oh-my-zsh install script
+  get_url:
+    url: https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+    dest: /tmp/install-ohmyzsh.sh
+    mode: '0755'
+  when:
+    - zsh_users | length > 0
+    - needs_ohmyzsh | default(false)
+
+- name: Install oh-my-zsh for zsh users
+  shell: |
+    runuser -l {{ item.item.name }} -c 'sh /tmp/install-ohmyzsh.sh --unattended'
+  loop: "{{ ohmyzsh_stat.results }}"
+  when:
+    - zsh_users | length > 0
+    - not item.stat.exists
+  changed_when: true
+
+- name: Remove oh-my-zsh install script
+  file:
+    path: /tmp/install-ohmyzsh.sh
+    state: absent
+  when:
+    - zsh_users | length > 0
+    - needs_ohmyzsh | default(false)
+
+- name: Ensure curl is installed for oh-my-zsh installation
+  apt:
+    name: curl
+    state: present
+  when: zsh_users | length > 0

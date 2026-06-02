@@ -1,0 +1,3 @@
+---
+nginx_static_path: /var/www/images
+static_source_path: "{{ playbook_dir }}/static/"

@@ -1,0 +1,61 @@
+---
+# Роль для установки и настройки nginx
+
+- name: Install nginx
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+
+- name: Ensure nginx static directory exists
+  file:
+    path: "{{ nginx_static_path }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Configure nginx main config for gzip
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload nginx
+
+- name: Remove default nginx site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload nginx
+
+- name: Create static server vhost
+  template:
+    src: static-server.conf.j2
+    dest: /etc/nginx/sites-available/static-server.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload nginx
+
+- name: Enable static server vhost
+  file:
+    src: /etc/nginx/sites-available/static-server.conf
+    dest: /etc/nginx/sites-enabled/static-server.conf
+    state: link
+  notify: reload nginx
+
+- name: Ensure nginx log directory exists
+  file:
+    path: "{{ nginx_log_path }}"
+    state: directory
+    owner: www-data
+    group: adm
+    mode: '0755'
+
+- name: Ensure nginx is enabled and started
+  service:
+    name: nginx
+    state: started
+    enabled: yes

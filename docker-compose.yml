@@ -1,0 +1,18 @@
+services:
+  static-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: static-server
+    ports:
+      - "2222:22"   # SSH
+      - "80:80"   # HTTP (nginx)
+    volumes:
+      - ./static:/tmp/static:ro
+    networks:
+      - ansible-net
+    hostname: static-server
+
+networks:
+  ansible-net:
+    driver: bridge

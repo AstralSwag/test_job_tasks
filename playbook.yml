@@ -1,0 +1,27 @@
+---
+- name: Configure static server
+  hosts: static_servers
+  become: yes
+  vars_files:
+    - vars/users.yml
+    - vars/packages.yml
+    - vars/nginx.yml
+  
+  roles:
+    - role: packages
+      tags: packages
+  
+    - role: users
+      tags: users
+    
+    - role: zsh
+      tags: zsh
+    
+    - role: ssh
+      tags: ssh
+    
+    - role: nginx
+      tags: nginx
+    
+    - role: static
+      tags: static
